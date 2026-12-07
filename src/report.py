@@ -122,6 +122,7 @@ def build_summary_workbook(
 
     export = summary.rename(
         columns={
+            "Overall Rank": "Rank",
             "Single-Pin Made": "SP Made",
             "Single-Pin Attempts": "SP Att",
             "Single-Pin %": "SP %",
@@ -131,10 +132,14 @@ def build_summary_workbook(
             "Strikes": "STR",
             "Strike Attempts": "STR Att",
             "Strike %": "STR %",
+            "Single-Pin Rank": "SP Rank",
+            "Multi-Pin Rank": "MP Rank",
+            "Strike Rank": "STR Rank",
             "Baker Pts": "BKR Pts",
             "Baker Frames": "BKR Frm",
             "Baker Avg": "BKR Avg",
             "Average": "AVG",
+            "Average Rank": "AVG Rank",
         }
     )
     ws.append([])

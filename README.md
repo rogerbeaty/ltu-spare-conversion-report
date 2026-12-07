@@ -112,9 +112,62 @@ With the local SQLite configuration, users and uploaded CSVs are stored in `data
 
 The database retains the raw upload and its processed rows. Raw files are synchronized to the local working directory only when the upload revision changes; report summaries and filters load their normalized rows directly from the database.
 
+## Trending Now
+
+The all-athlete view shows textual **Heating up!** and **Cooling off** coaching
+signals in one **Trending Now** expander at the bottom of the page, collapsed by
+default, with up to five athletes per list. No charts or
+additional database processing are required. Men/Women and Team filters apply.
+Selecting events restricts the athletes to those events and uses history through
+the latest selected event date, retaining earlier events for the comparison.
+The individual-athlete view and exports are unchanged.
+
+Each athlete's latest three dated tournaments are compared with all earlier
+tournaments. Results are weighted by total attempts, games, or Baker frames, not
+an average of event percentages. At least four tournaments are required. Each
+metric needs data in at least two recent tournaments and these minimums in both
+comparison periods:
+
+| Metric | Minimum Per Period | Callout Change |
+| --- | --- | --- |
+| Single-pin conversion | 10 attempts | 5 percentage points |
+| Multi-pin conversion | 15 attempts | 10 percentage points |
+| Strike conversion | 30 attempts | 5 percentage points |
+| Team average | 3 games | 10 pins |
+| Baker average | 10 frames | 1 point per frame |
+
+Changes in either direction use the same cutoffs. Lists rank the sum of changes
+relative to those cutoffs. Athletes appear only in the direction with more
+qualifying metrics; tied counts are omitted. The improving/declining counts
+and opposing changes remain visible for context. Callouts show recent values,
+denominators, earlier values, and the
+three event names. Missing metrics do not count as zero performance. Events
+without a usable date are excluded; same-day events are ordered by name because
+their chronological order is unknown. These are descriptive coaching signals,
+not statistical significance tests or predictions. Counts identify athletes
+needing more history or attempts. Thresholds are defined in `src/trends.py`.
+
 ## Athlete PDF reports
 
 The on-screen Overall Summary supports header sorting while keeping the Total row pinned at the bottom. The Name column remains pinned on the left during horizontal scrolling. Sorting happens in the browser and does not recalculate totals or alter export order.
+
+SP Rank, MP Rank, and STR Rank appear immediately after their corresponding
+percentages in Overall Summary and its Excel download. Rankings use unrounded,
+weighted percentages across athletes in the current Men/Women, Team, and event
+scope. Highest is rank 1; ties use competition ranking (1, 1, 3). There is no
+minimum-attempt cutoff, but athletes with zero attempts and the Total row have
+blank ranks. Selecting an athlete does not narrow the comparison to that athlete:
+each event row is ranked against all teammates in that event within the team scope.
+PDF reports are unchanged.
+
+AVG Rank follows Average, using total Team scores divided by Team games. The
+leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank + AVG Rank;
+lowest sum wins. All four ranks are required, so incomplete athletes and Total
+rows remain blank. Ties share a competition rank. These ranks use the same
+team/event scope and are included in the summary Excel export. Overall Rank
+and Name stay pinned on the left. A bold cut line follows the eighth displayed
+athlete row on screen and moves with the display position when sorting; it
+does not follow a particular athlete or include the pinned Total row.
 
 Event-specific ball-by-ball detail includes a compact pin diagram on screen and in the PDF. Green pins fell on the first delivery of a rack, yellow pins on the second, and red pins remain standing after the second. The text beneath each rack shows the leave after the first delivery (without a prefix), or `Strike` when all ten pins fell on that delivery. Gray means the pin identity is unavailable or no second delivery was taken on that rack. Rack resets in the tenth frame are displayed separately. Diagrams are informational and do not change scoring, attempt counts, or fill-ball exclusions.
 

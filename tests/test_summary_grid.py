@@ -39,3 +39,72 @@ def test_summary_without_total_has_no_pinned_rows():
     rows, options = build_summary_grid(pd.DataFrame([{"Name": "Alex"}]), (0.9, 0.8))
     assert rows.Name.tolist() == ["Alex"]
     assert options["pinnedBottomRowData"] == []
+
+
+def test_cut_line_tracks_eighth_displayed_row_after_sort_not_athlete_name():
+    summary = pd.DataFrame([{"Name": f"Bowler {i}"} for i in range(10)])
+    _, options = build_summary_grid(summary, (0.9, 0.8))
+    style = options["getRowStyle"].js_code
+    assert "p.node.rowIndex === 7" in style
+    assert "p.node.rowPinned" in style
+    assert "borderBottom:'3px solid" in style
+    assert "Bowler" not in style
+    assert "redrawRows" in options["onSortChanged"].js_code
+
+
+def test_compact_widths_preserve_names_percentage_precision_and_wrapped_headers():
+    summary = pd.DataFrame([{"Overall Rank": 1, "Name": "A long athlete name",
+                             "Single-Pin Attempts": 1234, "Single-Pin %": 1.0,
+                             "Single-Pin Rank": 1, "Average": 210.25}])
+    _, options = build_summary_grid(summary, (0.9, 0.8))
+    columns = {c["field"]: c for c in options["columnDefs"]}
+    assert columns["Name"]["width"] == 200
+    assert columns["SP Att"]["width"] == 58
+    assert columns["SP Att"]["headerName"] == "SP\nAtt"
+    assert columns["SP Rank"]["width"] == 58
+    assert columns["Overall Rank"]["width"] == 70
+    assert columns["SP %"]["width"] == columns["AVG"]["width"] == 76
+    assert options["defaultColDef"]["wrapHeaderText"] is True
+    assert "toFixed(2)" in columns["SP %"]["valueFormatter"].js_code
+
+
+def test_single_pin_count_headers_use_two_lines_without_changing_data_keys():
+    data = pd.DataFrame([{"Name": "Alex", "Single-Pin Made": 9, "Single-Pin Attempts": 10}])
+    rows, options = build_summary_grid(data, (0.9, 0.8))
+    columns = {c["field"]: c for c in options["columnDefs"]}
+    for field, header in (("SP Made", "SP\nMade"), ("SP Att", "SP\nAtt")):
+        assert columns[field]["headerName"] == header
+        assert columns[field]["headerClass"] == "summary-two-line-header"
+        assert columns[field]["width"] == 58
+    assert rows["SP Made"].iloc[0] == 9
+    assert rows["SP Att"].iloc[0] == 10
+
+
+def test_all_multiword_headers_wrap_but_data_and_single_word_labels_do_not_change():
+    data = pd.DataFrame([{"Overall Rank": 1, "Name": "Alex", "Multi-Pin Made": 8,
+                         "Multi-Pin Attempts": 10, "Multi-Pin %": 0.8, "Strike Rank": 2,
+                         "Strike Attempts": 30, "Baker Pts": 300, "Baker Avg": 18.5,
+                         "Average": 210.0, "Average Rank": 3, "Game 1": 210}])
+    rows, options = build_summary_grid(data, (0.9, 0.8))
+    for column in options["columnDefs"]:
+        field = column["field"]
+        assert column["headerName"] == ("Rank" if field == "Overall Rank" else field.replace(" ", "\n", 1))
+        if " " in field:
+            assert column["headerClass"] == "summary-two-line-header"
+    assert rows["MP %"].iloc[0] == 0.8
+    assert rows["Game 1"].iloc[0] == 210
+
+
+def test_rank_is_initial_sort_ascending_with_unranked_last_and_total_separate():
+    data = pd.DataFrame([{"Name": "Unranked", "Overall Rank": None},
+                         {"Name": "Second", "Overall Rank": 2},
+                         {"Name": "First", "Overall Rank": 1},
+                         {"Name": "Total", "Overall Rank": None}])
+    rows, options = build_summary_grid(data, (0.9, 0.8))
+    columns = {c["field"]: c for c in options["columnDefs"]}
+    assert columns["Overall Rank"]["initialSort"] == "asc"
+    assert columns["Overall Rank"]["initialSortIndex"] == 0
+    assert "if (a == null) return 1" in columns["Overall Rank"]["comparator"].js_code
+    assert all("initialSort" not in c for c in options["columnDefs"] if c["field"] != "Overall Rank")
+    assert rows.sort_values("Overall Rank").Name.tolist() == ["First", "Second", "Unranked"]
+    assert options["pinnedBottomRowData"][0]["Name"] == "Total"

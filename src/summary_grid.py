@@ -15,6 +15,8 @@ SUMMARY_LABELS = {
     "Strikes": "STR", "Strike Attempts": "STR Att", "Strike %": "STR %",
     "Baker Pts": "BKR Pts", "Baker Frames": "BKR Frm", "Baker Avg": "BKR Avg",
     "Average": "AVG",
+    "Average Rank": "AVG Rank",
+    "Single-Pin Rank": "SP Rank", "Multi-Pin Rank": "MP Rank", "Strike Rank": "STR Rank",
 }
 
 
@@ -27,13 +29,31 @@ def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, fl
     definitions = []
     for column in view.columns:
         definition = {
-            "field": column, "headerName": column, "width": 85, "minWidth": 75,
+            "field": column, "headerName": column, "width": 58, "minWidth": 54,
             "cellDataType": "number" if column != "Name" else "text",
         }
+        if " " in column:
+            definition.update(
+                headerName=column.replace(" ", "\n", 1),
+                headerClass="summary-two-line-header",
+            )
         if column == "Name":
             definition.update(pinned="left", lockPinned=True, width=200, minWidth=180,
                               cellStyle={"textAlign": "left", "whiteSpace": "nowrap"})
         else:
+            if column.endswith(" Rank"):
+                definition.update(width=58, minWidth=54)
+            if column == "Overall Rank":
+                definition.update(
+                    headerName="Rank", pinned="left", lockPinned=True, width=70, minWidth=65,
+                    initialSort="asc", initialSortIndex=0,
+                    comparator=JsCode(
+                        "function(a, b) { if (a == null && b == null) return 0; "
+                        "if (a == null) return 1; if (b == null) return -1; return a - b; }"
+                    ),
+                )
+            if column.endswith("%") or column in {"AVG", "BKR Avg"}:
+                definition.update(width=76, minWidth=70)
             if column.endswith("%"):
                 expression = "(Number(p.value) * 100).toFixed(2) + '%'"
             elif column == "BKR Avg":
@@ -65,7 +85,15 @@ def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, fl
         },
         "pinnedBottomRowData": totals,
         "getRowId": JsCode("function(p) { return String(p.data.Name); }"),
-        "getRowStyle": JsCode("function(p) { return p.node.rowPinned ? {fontWeight:'bold'} : null; }"),
+        "getRowStyle": JsCode(
+            "function(p) { if (p.node.rowPinned) return {fontWeight:'bold'}; "
+            "return p.node.rowIndex === 7 ? "
+            "{borderBottom:'3px solid var(--ag-foreground-color, #64748b)'} : null; }"
+        ),
+        "onSortChanged": JsCode(
+            "function(p) { window.requestAnimationFrame(function() { "
+            "if (!p.api.isDestroyed()) p.api.redrawRows(); }); }"
+        ),
         "domLayout": "autoHeight",
         "rowHeight": 35,
         "headerHeight": 40,

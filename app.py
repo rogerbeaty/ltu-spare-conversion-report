@@ -57,6 +57,8 @@ from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
 from src.pins import build_pin_diagram, render_pin_diagram
 from src.report import add_team_game_score_columns, build_summary_workbook
 from src.summary_grid import build_summary_grid
+from src.rankings import add_summary_rankings
+from src.trends import build_trends
 
 UPLOAD_DIR = Path(__file__).resolve().parent / "data" / "uploads"
 LOCAL_DATABASE_PATH = Path(__file__).resolve().parent / "data" / "ltu_report.db"
@@ -1731,6 +1733,7 @@ if summary_rows is not None:
             team_games_event,
             athlete_filter=athlete_filter,
         )
+    summary_preview = add_summary_rankings(summary_preview, summary_rows_event, athlete_filter)
 
     with statistics_header_slot.container():
         statistics_title_col, statistics_download_col = st.columns([3, 1])
@@ -1790,6 +1793,11 @@ if summary_rows is not None:
     if athlete_filter is not None:
         st.caption(f"Summary rows are grouped by event for {athlete_filter}.")
     st.markdown("**Overall Summary**")
+    st.caption(
+        "Ranks compare athletes within the current team and event filters (1 = best). "
+        "Rank uses the sum of SP, MP, STR, and AVG ranks (lowest sum wins). "
+        "Ties share a rank; all four metrics are required for an overall rank."
+    )
     if summary_preview.empty:
         st.info("No summary data available.")
     else:
@@ -1806,6 +1814,13 @@ if summary_rows is not None:
             server_sync_strategy="server_wins",
             theme="streamlit",
             key="overall_summary_table",
+            custom_css={
+                ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
+                ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
+                ".ag-header-cell-label": {"justify-content": "center"},
+                ".ag-header-cell-text": {"text-align": "center"},
+                ".summary-two-line-header .ag-header-cell-text": {"white-space": "pre-line"},
+            },
         )
 
     if not summary_rows_event.empty:
@@ -2065,3 +2080,52 @@ if summary_rows is not None:
             _render_team_baker_detail(ball_detail)
     else:
         st.info("No records found for the selected event.")
+
+    if athlete_filter is None:
+        with st.expander("Trending Now", expanded=False):
+            trends = build_trends(summary_rows, selected_event_tuple)
+            st.caption(
+                "Each athlete's last 3 tournaments vs. all their earlier tournaments. "
+                "Weighted by attempts, games, or Baker frames; coaching signals, not statistical conclusions."
+            )
+            if selected_events:
+                st.caption(
+                    "For athletes in the selected events, using history through the latest selected event date. "
+                    "Earlier tournaments remain included for comparison."
+                )
+            for title, items in (
+                ("Heating up!", trends.improving),
+                ("Cooling off", trends.declining),
+            ):
+                if title == "Cooling off":
+                    st.divider()
+                st.subheader(title)
+                if not items:
+                    st.caption("No qualifying changes with enough history and attempts.")
+                for item in items:
+                    st.markdown(f"**{html_escape(item.athlete)}**")
+                    rising = sum(change.delta > 0 for change in item.changes)
+                    falling = len(item.changes) - rising
+                    st.caption(f"{rising} improving / {falling} declining metrics")
+                    for change in item.changes:
+                        st.write(change.describe())
+                    st.caption("Recent tournaments: " + " / ".join(item.events))
+            st.divider()
+            st.caption(
+                f"{trends.evaluated} athletes evaluated; {trends.insufficient} need more comparable history or attempts. "
+                f"{trends.undated_events} events without usable dates excluded. Up to 5 athletes per list."
+            )
+            st.markdown("**How trends are identified**")
+            st.caption(
+                "At least 4 dated tournaments are required: the latest 3 and at least 1 earlier. "
+                "A metric must appear in at least 2 recent tournaments. Minimum volume in BOTH periods: "
+                "SP 10 attempts, MP 15 attempts, strikes 30 attempts, team average 3 games, "
+                "Baker average 10 frames. Missing metrics are not treated as zero results."
+            )
+            st.caption(
+                "Callout cutoffs: SP 5 percentage points, MP 10 points, strikes 5 points, "
+                "team average 10 pins, Baker average 1 point per frame. "
+                "Lists rank the combined size of qualifying changes relative to these cutoffs. "
+                "Each athlete appears only in the direction with more qualifying metrics; "
+                "ties are omitted. Opposing changes remain visible for context."
+            )
