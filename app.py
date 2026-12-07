@@ -1813,13 +1813,16 @@ if summary_rows is not None:
             update_on=[],
             server_sync_strategy="server_wins",
             theme="streamlit",
-            key="overall_summary_table",
+            key="overall_summary_table_rank_layout_v2",
             custom_css={
                 ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
                 ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
                 ".ag-header-cell-label": {"justify-content": "center"},
                 ".ag-header-cell-text": {"text-align": "center"},
                 ".summary-two-line-header .ag-header-cell-text": {"white-space": "pre-line"},
+                '.ag-row[row-index="7"]:not(.ag-row-pinned) .ag-cell': {
+                    "border-bottom": "3px solid var(--ag-foreground-color, #64748b) !important",
+                },
             },
         )
 
