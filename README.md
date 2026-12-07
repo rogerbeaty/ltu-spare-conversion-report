@@ -156,9 +156,9 @@ percentages in Overall Summary and its Excel download. Rankings use unrounded,
 weighted percentages across athletes in the current Men/Women, Team, and event
 scope. Highest is rank 1; ties use competition ranking (1, 1, 3). There is no
 minimum-attempt cutoff, but athletes with zero attempts and the Total row have
-blank ranks. Selecting an athlete does not narrow the comparison to that athlete:
-each event row is ranked against all teammates in that event within the team scope.
-PDF reports are unchanged.
+blank ranks. Rankings appear only when All Athletes is selected. Individual
+athlete views and their summary Excel downloads omit all ranking columns;
+individual PDF reports remain unchanged and do not contain ranks.
 
 AVG Rank follows Average, using total Team scores divided by Team games. The
 leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank + AVG Rank;

@@ -1733,7 +1733,8 @@ if summary_rows is not None:
             team_games_event,
             athlete_filter=athlete_filter,
         )
-    summary_preview = add_summary_rankings(summary_preview, summary_rows_event, athlete_filter)
+    if athlete_filter is None:
+        summary_preview = add_summary_rankings(summary_preview, summary_rows_event)
 
     with statistics_header_slot.container():
         statistics_title_col, statistics_download_col = st.columns([3, 1])
@@ -1793,11 +1794,12 @@ if summary_rows is not None:
     if athlete_filter is not None:
         st.caption(f"Summary rows are grouped by event for {athlete_filter}.")
     st.markdown("**Overall Summary**")
-    st.caption(
-        "Ranks compare athletes within the current team and event filters (1 = best). "
-        "Rank uses the sum of SP, MP, STR, and AVG ranks (lowest sum wins). "
-        "Ties share a rank; all four metrics are required for an overall rank."
-    )
+    if athlete_filter is None:
+        st.caption(
+            "Ranks compare athletes within the current team and event filters (1 = best). "
+            "Rank uses the sum of SP, MP, STR, and AVG ranks (lowest sum wins). "
+            "Ties share a rank; all four metrics are required for an overall rank."
+        )
     if summary_preview.empty:
         st.info("No summary data available.")
     else:
