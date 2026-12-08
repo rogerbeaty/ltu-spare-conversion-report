@@ -27,6 +27,25 @@ def summary_container_width(options: dict, *, athlete_detail: bool) -> str | int
     return 2 + sum(column["width"] for column in options["columnDefs"])
 
 
+def summary_grid_css(*, athlete_detail: bool) -> dict:
+    styles = {
+        ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
+        ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
+        ".ag-header-cell-label": {"justify-content": "center"},
+        ".ag-header-cell-text": {"text-align": "center"},
+        ".summary-two-line-header .ag-header-cell-text": {"white-space": "pre-line"},
+        '.ag-row[row-index="7"]:not(.ag-row-pinned) .ag-cell': {
+            "border-bottom": "3px solid var(--ag-foreground-color, #64748b) !important",
+        },
+    }
+    if athlete_detail:
+        # AG Grid otherwise reserves a 150px body even for a single event row.
+        styles[".ag-layout-auto-height .ag-center-cols-viewport, .ag-layout-auto-height .ag-center-cols-container"] = {
+            "min-height": "0 !important",
+        }
+    return styles
+
+
 def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, float]) -> tuple[pd.DataFrame, dict]:
     view = summary.rename(columns=SUMMARY_LABELS)
     is_total = view["Name"].eq("Total")

@@ -193,6 +193,8 @@ individual PDF reports remain unchanged and do not contain ranks.
 Individual athlete summary tables fit their column widths instead of stretching
 across the page, capped at the available screen width. The team Overall Summary
 remains full width. Both layouts expand vertically to show every row and Total.
+Athlete summaries also remove the grid's default minimum body height, so a
+single event row sits immediately above Total without a blank spacer area.
 
 AVG Rank follows Average, using total Team scores divided by Team games. The
 leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank + AVG Rank;

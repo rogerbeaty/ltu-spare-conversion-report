@@ -2,7 +2,7 @@ import pandas as pd
 import ast
 from pathlib import Path
 
-from src.summary_grid import build_summary_grid, summary_container_width
+from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css
 
 
 def test_summary_component_does_not_clip_auto_height_grid_to_default_iframe():
@@ -25,6 +25,20 @@ def test_athlete_container_fits_columns_while_team_summary_remains_full_width():
     summary["Game 1"] = 210
     _, with_games = build_summary_grid(summary, (0.9, 0.8))
     assert summary_container_width(with_games, athlete_detail=True) == 200 + 76 + 76 + 58 + 2
+
+
+def test_short_athlete_summary_removes_minimum_body_gap_without_fixed_height():
+    selector = ".ag-layout-auto-height .ag-center-cols-viewport, .ag-layout-auto-height .ag-center-cols-container"
+    styles = summary_grid_css(athlete_detail=True)
+    assert styles[selector] == {"min-height": "0 !important"}
+    assert selector not in summary_grid_css(athlete_detail=False)
+    assert all("height" not in value for value in styles.values())
+    for count in (1, 2, 20):
+        data = pd.DataFrame([{"Name": f"Event {i}"} for i in range(count)] + [{"Name": "Total"}])
+        rows, options = build_summary_grid(data, (0.9, 0.8))
+        assert len(rows) == count
+        assert options["domLayout"] == "autoHeight"
+        assert options["pinnedBottomRowData"][0]["Name"] == "Total"
 
 
 def test_total_is_separate_from_sortable_rows():
