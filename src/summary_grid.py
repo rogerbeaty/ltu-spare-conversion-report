@@ -20,6 +20,13 @@ SUMMARY_LABELS = {
 }
 
 
+def summary_container_width(options: dict, *, athlete_detail: bool) -> str | int:
+    """Fit individual summaries to their columns; Streamlit caps at parent width."""
+    if not athlete_detail:
+        return "stretch"
+    return 2 + sum(column["width"] for column in options["columnDefs"])
+
+
 def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, float]) -> tuple[pd.DataFrame, dict]:
     view = summary.rename(columns=SUMMARY_LABELS)
     is_total = view["Name"].eq("Total")

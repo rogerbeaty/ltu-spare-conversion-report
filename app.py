@@ -56,7 +56,7 @@ from src.storage import (
 from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
 from src.pins import build_pin_diagram, render_pin_diagram
 from src.report import add_team_game_score_columns, build_summary_workbook
-from src.summary_grid import build_summary_grid
+from src.summary_grid import build_summary_grid, summary_container_width
 from src.rankings import add_summary_rankings
 from src.trends import build_trends
 from src.email_view import render_email_preparer
@@ -1833,27 +1833,30 @@ if summary_rows is not None:
             summary_preview,
             selected_single_thresholds,
         )
-        AgGrid(
-            summary_grid,
-            gridOptions=summary_grid_options,
-            height=None,
-            allow_unsafe_jscode=True,
-            enable_enterprise_modules=False,
-            update_on=[],
-            server_sync_strategy="server_wins",
-            theme="streamlit",
-            key="overall_summary_table_full_height_v3",
-            custom_css={
-                ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
-                ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
-                ".ag-header-cell-label": {"justify-content": "center"},
-                ".ag-header-cell-text": {"text-align": "center"},
-                ".summary-two-line-header .ag-header-cell-text": {"white-space": "pre-line"},
-                '.ag-row[row-index="7"]:not(.ag-row-pinned) .ag-cell': {
-                    "border-bottom": "3px solid var(--ag-foreground-color, #64748b) !important",
+        with st.container(width=summary_container_width(
+            summary_grid_options, athlete_detail=athlete_filter is not None,
+        )):
+            AgGrid(
+                summary_grid,
+                gridOptions=summary_grid_options,
+                height=None,
+                allow_unsafe_jscode=True,
+                enable_enterprise_modules=False,
+                update_on=[],
+                server_sync_strategy="server_wins",
+                theme="streamlit",
+                key="athlete_summary_table_compact_v1" if athlete_filter is not None else "overall_summary_table_full_height_v3",
+                custom_css={
+                    ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
+                    ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
+                    ".ag-header-cell-label": {"justify-content": "center"},
+                    ".ag-header-cell-text": {"text-align": "center"},
+                    ".summary-two-line-header .ag-header-cell-text": {"white-space": "pre-line"},
+                    '.ag-row[row-index="7"]:not(.ag-row-pinned) .ag-cell': {
+                        "border-bottom": "3px solid var(--ag-foreground-color, #64748b) !important",
+                    },
                 },
-            },
-        )
+            )
 
     if not summary_rows_event.empty:
         single_event_mode = single_event_selected

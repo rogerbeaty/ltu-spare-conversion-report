@@ -2,7 +2,7 @@ import pandas as pd
 import ast
 from pathlib import Path
 
-from src.summary_grid import build_summary_grid
+from src.summary_grid import build_summary_grid, summary_container_width
 
 
 def test_summary_component_does_not_clip_auto_height_grid_to_default_iframe():
@@ -14,6 +14,17 @@ def test_summary_component_does_not_clip_auto_height_grid_to_default_iframe():
                 and node.args[0].id == "summary_grid")
     height = next(keyword.value for keyword in call.keywords if keyword.arg == "height")
     assert isinstance(height, ast.Constant) and height.value is None
+
+
+def test_athlete_container_fits_columns_while_team_summary_remains_full_width():
+    summary = pd.DataFrame([{"Name": "2026 WHAC 1", "Single-Pin %": 0.9, "Average": 200.25}])
+    _, options = build_summary_grid(summary, (0.9, 0.8))
+    assert summary_container_width(options, athlete_detail=False) == "stretch"
+    assert summary_container_width(options, athlete_detail=True) == 200 + 76 + 76 + 2
+    assert options["domLayout"] == "autoHeight"
+    summary["Game 1"] = 210
+    _, with_games = build_summary_grid(summary, (0.9, 0.8))
+    assert summary_container_width(with_games, athlete_detail=True) == 200 + 76 + 76 + 58 + 2
 
 
 def test_total_is_separate_from_sortable_rows():

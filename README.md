@@ -190,6 +190,10 @@ blank ranks. Rankings appear only when All Athletes is selected. Individual
 athlete views and their summary Excel downloads omit all ranking columns;
 individual PDF reports remain unchanged and do not contain ranks.
 
+Individual athlete summary tables fit their column widths instead of stretching
+across the page, capped at the available screen width. The team Overall Summary
+remains full width. Both layouts expand vertically to show every row and Total.
+
 AVG Rank follows Average, using total Team scores divided by Team games. The
 leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank + AVG Rank;
 lowest sum wins. All four ranks are required, so incomplete athletes and Total
