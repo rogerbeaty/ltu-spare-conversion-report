@@ -59,6 +59,7 @@ from src.report import add_team_game_score_columns, build_summary_workbook
 from src.summary_grid import build_summary_grid
 from src.rankings import add_summary_rankings
 from src.trends import build_trends
+from src.email_view import render_email_preparer
 
 UPLOAD_DIR = Path(__file__).resolve().parent / "data" / "uploads"
 LOCAL_DATABASE_PATH = Path(__file__).resolve().parent / "data" / "ltu_report.db"
@@ -98,6 +99,21 @@ def _reset_after_upload_change() -> None:
     st.session_state["event_filter_multi"] = []
     st.session_state["athlete_filter"] = "All Athletes"
     st.session_state["uploader_key"] = st.session_state.get("uploader_key", 0) + 1
+
+
+@st.dialog("Prepare tournament email", width="large")
+def _prepare_tournament_email(
+    paths: list[Path], event: str, gender: str, database: AppDatabase, actor: AppUser,
+) -> None:
+    # Dialog reruns must honor account deactivation or role changes immediately.
+    user = database.get_user(actor.id)
+    if user is None:
+        st.error("Administrator access is required.")
+        return
+    try:
+        render_email_preparer(paths, event, gender, user)
+    except AuthorizationError as exc:
+        st.error(str(exc))
 
 
 @st.dialog("Delete all data")
@@ -1751,7 +1767,8 @@ if summary_rows is not None:
                     selected_event,
                     athlete_filter,
                 )
-            individual_col, excel_col, bulk_col = st.columns(3)
+            download_columns = st.columns(4 if current_user.is_admin else 3)
+            individual_col, excel_col, bulk_col = download_columns[:3]
             with individual_col:
                 if individual_pdf_data is not None:
                     report_event = selected_event if single_event_selected else None
@@ -1790,6 +1807,15 @@ if summary_rows is not None:
                         help=download_help,
                         on_click="ignore",
                     )
+            if current_user.is_admin:
+                with download_columns[3]:
+                    if st.button(
+                        "Email", icon=":material/mail:",
+                        help="Prepare a copyable tournament email. Select exactly one event first.",
+                        disabled=not single_event_selected,
+                        key="prepare_tournament_email",
+                    ):
+                        _prepare_tournament_email(saved_files, selected_event, team_scope, database, current_user)
 
     if athlete_filter is not None:
         st.caption(f"Summary rows are grouped by event for {athlete_filter}.")

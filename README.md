@@ -112,6 +112,36 @@ With the local SQLite configuration, users and uploaded CSVs are stored in `data
 
 The database retains the raw upload and its processed rows. Raw files are synchronized to the local working directory only when the upload revision changes; report summaries and filters load their normalized rows directly from the database.
 
+## Tournament Email Drafts
+
+Administrators can select exactly one event and click **Email** beside the report downloads.
+Regular users cannot see or open this feature. The dialog rechecks the account's
+current role and active status before reading source files on every interaction.
+Choose **Men** or **Women**, confirm the location/date and included source files,
+then click **Build email text**. The subject and body appear in text blocks with
+copy icons. Nothing is sent, no email service is configured, and saved data is
+not modified. The draft includes the whole event's source files for the chosen
+gender, regardless of the athlete or Varsity/JV preview filters.
+
+- Subject: `Lawrence Tech Men` or `Lawrence Tech Women`.
+- Games is the shared number of matching event rows in one team's file. Five
+  bowlers playing five games is 25 rows; three five-bowler Team rounds plus
+  sixteen Baker games is 31 rows. If Varsity and JV each have 31 rows, Games is
+  31, not 62. Counts are never added across teams. If included files have different
+  counts, the draft requires a positive whole-number Games override for review.
+- Team pin totals sum `Frame10Score` for both Team and Baker rows, not Baker
+  performance points. Delivery-grid imports use cumulative-score column 37.
+- Filenames identify Men/Women and JV numbers. Unnumbered JV is suggested as
+  JV 1 with a notice; every file's Varsity/JV assignment can be corrected in the
+  draft without changing saved data. Missing squads are omitted, not shown as 0.
+- Dates come only from the fourth import column. Multiple dates appear as a
+  range and multiple locations are listed for review. Location/date are editable.
+- Missing/invalid final scores or unknown game types are visibly flagged and
+  excluded from pin totals, but their event rows still count toward Games.
+  Review these warnings and correct incomplete uploads before submission.
+- Each gender has a separate draft. Rebuild after editing the form before
+  copying. Changing saved file contents invalidates earlier prepared drafts.
+
 ## Trending Now
 
 The all-athlete view shows textual **Heating up!** and **Cooling off** coaching
