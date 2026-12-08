@@ -1836,12 +1836,13 @@ if summary_rows is not None:
         AgGrid(
             summary_grid,
             gridOptions=summary_grid_options,
+            height=None,
             allow_unsafe_jscode=True,
             enable_enterprise_modules=False,
             update_on=[],
             server_sync_strategy="server_wins",
             theme="streamlit",
-            key="overall_summary_table_rank_layout_v2",
+            key="overall_summary_table_full_height_v3",
             custom_css={
                 ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
                 ".ag-header-cell": {"padding-left": "6px", "padding-right": "6px"},
