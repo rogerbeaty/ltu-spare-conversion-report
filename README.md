@@ -181,6 +181,13 @@ needing more history or attempts. Thresholds are defined in `src/trends.py`.
 
 The on-screen Overall Summary supports header sorting while keeping the Total row pinned at the bottom. The Name column remains pinned on the left during horizontal scrolling. Sorting happens in the browser and does not recalculate totals or alter export order.
 
+With All Athletes selected, **Expand width** beside Overall Summary switches
+the desktop report from its standard 75% width to nearly full-screen width,
+reducing horizontal scrolling. **Collapse width** restores the standard layout.
+The button is hidden on mobile (768px or narrower), including its layout column.
+The preference lasts for the session; mobile spacing and compact individual
+athlete summaries are unchanged. Exports are unaffected.
+
 SP Rank, MP Rank, and STR Rank appear immediately after their corresponding
 percentages in Overall Summary and its Excel download. Rankings use unrounded,
 weighted percentages across athletes in the current Men/Women, Team, and event

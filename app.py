@@ -56,7 +56,7 @@ from src.storage import (
 from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
 from src.pins import build_pin_diagram, render_pin_diagram
 from src.report import add_team_game_score_columns, build_summary_workbook
-from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height
+from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height, summary_page_width_css
 from src.rankings import add_summary_rankings
 from src.trends import build_trends
 from src.email_view import render_email_preparer
@@ -506,6 +506,10 @@ def _render_admin_screen(database: AppDatabase, actor: AppUser) -> None:
                     else:
                         st.rerun()
 
+def _toggle_summary_width() -> None:
+    st.session_state["summary_expanded"] = not st.session_state.get("summary_expanded", False)
+
+
 st.set_page_config(page_title="LTU Spare Conversion Report", layout="wide")
 cookie_manager = stx.CookieManager(key="ltu_auth_cookie_manager")
 st.markdown(
@@ -519,6 +523,10 @@ st.markdown(
       padding-top: 2rem !important;
     }
     @media (max-width: 768px) {
+      .st-key-toggle_summary_width,
+      [data-testid="stColumn"]:has(.st-key-toggle_summary_width) {
+        display: none !important;
+      }
       .block-container,
       [data-testid="stMainBlockContainer"] {
         width: 100%;
@@ -576,6 +584,12 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+width_css = summary_page_width_css(
+    expanded=st.session_state.get("summary_expanded", False),
+    athlete_detail=st.session_state.get("athlete_filter", "All Athletes") != "All Athletes",
+)
+if width_css:
+    st.markdown(width_css, unsafe_allow_html=True)
 try:
     database_url = _database_url()
     database = _get_database(database_url, DATASET_SCHEMA_VERSION.decode("ascii"))
@@ -1819,7 +1833,21 @@ if summary_rows is not None:
 
     if athlete_filter is not None:
         st.caption(f"Summary rows are grouped by event for {athlete_filter}.")
-    st.markdown("**Overall Summary**")
+    if athlete_filter is None:
+        summary_title_col, summary_width_col = st.columns([3, 1])
+        with summary_title_col:
+            st.markdown("**Overall Summary**")
+        with summary_width_col:
+            summary_expanded = st.session_state.get("summary_expanded", False)
+            st.button(
+                "Collapse width" if summary_expanded else "Expand width",
+                icon=":material/close_fullscreen:" if summary_expanded else ":material/open_in_full:",
+                help="Switch between the standard and full-width desktop report layout.",
+                on_click=_toggle_summary_width,
+                key="toggle_summary_width",
+            )
+    else:
+        st.markdown("**Overall Summary**")
     if athlete_filter is None:
         st.caption(
             "Ranks compare athletes within the current team and event filters (1 = best). "

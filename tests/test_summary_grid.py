@@ -2,7 +2,37 @@ import pandas as pd
 import ast
 from pathlib import Path
 
-from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height
+from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height, summary_page_width_css
+
+
+def test_expanded_report_width_only_changes_desktop_team_view():
+    assert summary_page_width_css(expanded=False, athlete_detail=False) == ""
+    assert summary_page_width_css(expanded=True, athlete_detail=True) == ""
+    css = summary_page_width_css(expanded=True, athlete_detail=False)
+    assert "@media (min-width: 769px)" in css
+    assert "max-width: 98vw" in css
+    assert "stMainBlockContainer" in css
+
+
+def test_summary_width_button_uses_callback_and_session_preference():
+    source = Path(__file__).resolve().parents[1] / "app.py"
+    tree = ast.parse(source.read_text())
+    button = next(node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                  and isinstance(node.func, ast.Attribute) and node.func.attr == "button"
+                  and any(k.arg == "key" and isinstance(k.value, ast.Constant)
+                          and k.value.value == "toggle_summary_width" for k in node.keywords))
+    callback = next(k.value for k in button.keywords if k.arg == "on_click")
+    assert callback.id == "_toggle_summary_width"
+    assert "Collapse width" in ast.unparse(button)
+    assert "Expand width" in ast.unparse(button)
+
+
+def test_summary_width_control_and_its_column_are_hidden_on_mobile():
+    source = (Path(__file__).resolve().parents[1] / "app.py").read_text()
+    mobile_css = source.split("@media (max-width: 768px) {", 1)[1].split(".block-container", 1)[0]
+    assert ".st-key-toggle_summary_width" in mobile_css
+    assert '[data-testid="stColumn"]:has(.st-key-toggle_summary_width)' in mobile_css
+    assert "display: none !important" in mobile_css
 
 
 def test_summary_component_reserves_explicit_height_for_all_rows():

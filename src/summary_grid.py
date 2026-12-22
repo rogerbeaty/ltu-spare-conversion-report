@@ -21,6 +21,24 @@ SUMMARY_LABELS = {
 }
 
 
+def summary_page_width_css(*, expanded: bool, athlete_detail: bool) -> str:
+    """Widen the desktop report only when viewing the full team summary."""
+    if not expanded or athlete_detail:
+        return ""
+    return """
+    <style>
+    @media (min-width: 769px) {
+      .block-container, [data-testid="stMainBlockContainer"] {
+        width: 100%;
+        max-width: 98vw;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+    }
+    </style>
+    """
+
+
 def summary_container_width(options: dict, *, athlete_detail: bool) -> str | int:
     """Fit individual summaries to their columns; Streamlit caps at parent width."""
     if not athlete_detail:
