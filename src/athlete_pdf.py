@@ -14,7 +14,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
+from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds, baker_average_color
 from src.detail import abbreviate_statistic_label, split_team_baker_detail
 from src.pins import PIN_COLORS, PIN_POSITIONS, pin_racks
 
@@ -309,6 +309,11 @@ def _summary_pdf_table(
     for row_index, (_, row) in enumerate(summary.iterrows(), start=1):
         _add_percentage_fill(style, row_index, 3, row.get("SP %"), single_thresholds)
         _add_percentage_fill(style, row_index, 6, row.get("MP %"), MULTI_PIN_THRESHOLDS)
+        if "BKR Avg" in headers:
+            baker_color = baker_average_color(row.get("BKR Avg"))
+            if baker_color:
+                column = headers.index("BKR Avg")
+                style.add("BACKGROUND", (column, row_index), (column, row_index), colors.HexColor(baker_color))
     table.setStyle(style)
     return table
 

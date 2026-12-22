@@ -6,7 +6,7 @@ import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
+from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds, baker_average_color
 
 PCT_FORMAT = "0.00%"
 AVG_FORMAT = "0.0"
@@ -181,6 +181,11 @@ def build_summary_workbook(
                 yellow_threshold=single_thresholds[1],
             )
         mp_cell = ws.cell(row, column_numbers["MP %"]) if "MP %" in column_numbers else None
+        if "BKR Avg" in column_numbers:
+            baker_cell = ws.cell(row, column_numbers["BKR Avg"])
+            baker_color = baker_average_color(baker_cell.value)
+            if baker_color:
+                baker_cell.fill = PatternFill(fill_type="solid", fgColor=baker_color.lstrip("#"))
         if mp_cell is not None and mp_cell.value is not None:
             _apply_percentage_color(
                 mp_cell,

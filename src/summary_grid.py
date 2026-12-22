@@ -7,7 +7,7 @@ import re
 import pandas as pd
 from st_aggrid import JsCode
 
-from src.thresholds import MULTI_PIN_THRESHOLDS
+from src.thresholds import BAKER_AVERAGE_THRESHOLDS, MULTI_PIN_THRESHOLDS
 
 SUMMARY_LABELS = {
     "Single-Pin Made": "SP Made", "Single-Pin Attempts": "SP Att", "Single-Pin %": "SP %",
@@ -119,12 +119,16 @@ def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, fl
             definition["valueFormatter"] = JsCode(
                 "function(p) { return p.value == null ? '' : " + expression + "; }"
             )
-            if column in {"SP %", "MP %"}:
-                green, yellow = single_thresholds if column == "SP %" else MULTI_PIN_THRESHOLDS
+            if column in {"SP %", "MP %", "BKR Avg"}:
+                green, yellow = (
+                    BAKER_AVERAGE_THRESHOLDS if column == "BKR Avg" else
+                    single_thresholds if column == "SP %" else MULTI_PIN_THRESHOLDS
+                )
+                green_operator = ">" if column == "BKR Avg" else ">="
                 definition["cellStyle"] = JsCode(
                     "function(p) { const style = {textAlign:'center', color:'#17202A'}; "
                     "if(p.value == null) return {textAlign:'center'}; "
-                    f"style.backgroundColor = p.value >= {green} ? '#C6EFCE' : "
+                    f"style.backgroundColor = p.value {green_operator} {green} ? '#C6EFCE' : "
                     f"p.value >= {yellow} ? '#FFEB9C' : '#FFC7CE'; return style; }}"
                 )
         definitions.append(definition)

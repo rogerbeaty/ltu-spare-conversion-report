@@ -207,6 +207,10 @@ table scrolling or a large spacer above Total.
 AVG Rank follows Average, using total Team scores divided by Team games. The
 BKR Rank follows Baker Average and ranks total Baker points divided by counted
 Baker frames, highest first. Zero counted frames leave BKR Rank blank.
+Baker Average cells use the existing green/yellow/red palette: above 18 is
+green, 16.5 through 18 inclusive is yellow, and below 16.5 is red. Blank
+averages remain uncolored. This applies on screen and in summary Excel and
+athlete PDF exports; the unrounded average determines the color.
 The leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank +
 BKR Rank + AVG Rank; lowest sum wins. All five ranks are required, so incomplete athletes and Total
 rows remain blank. Ties share a competition rank. These ranks use the same
