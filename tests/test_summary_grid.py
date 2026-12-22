@@ -2,10 +2,10 @@ import pandas as pd
 import ast
 from pathlib import Path
 
-from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css
+from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height
 
 
-def test_summary_component_does_not_clip_auto_height_grid_to_default_iframe():
+def test_summary_component_reserves_explicit_height_for_all_rows():
     source = Path(__file__).resolve().parents[1] / "app.py"
     calls = [node for node in ast.walk(ast.parse(source.read_text()))
              if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -13,7 +13,18 @@ def test_summary_component_does_not_clip_auto_height_grid_to_default_iframe():
     call = next(node for node in calls if node.args and isinstance(node.args[0], ast.Name)
                 and node.args[0].id == "summary_grid")
     height = next(keyword.value for keyword in call.keywords if keyword.arg == "height")
-    assert isinstance(height, ast.Constant) and height.value is None
+    assert isinstance(height, ast.Call) and height.func.id == "summary_grid_height"
+    assert [arg.id for arg in height.args] == ["summary_grid", "summary_grid_options"]
+
+
+def test_summary_height_includes_every_row_total_header_and_scrollbar():
+    for count in (1, 2, 18, 40):
+        data = pd.DataFrame([{"Name": f"Athlete {i}"} for i in range(count)] + [{"Name": "Total"}])
+        rows, options = build_summary_grid(data, (0.9, 0.8))
+        assert summary_grid_height(rows, options) == 40 + (count + 1) * 35 + 24
+        assert options["domLayout"] == "normal"
+    rows, options = build_summary_grid(pd.DataFrame([{"Name": "Alex"}]), (0.9, 0.8))
+    assert summary_grid_height(rows, options) == 40 + 35 + 24
 
 
 def test_athlete_container_fits_columns_while_team_summary_remains_full_width():
@@ -21,7 +32,7 @@ def test_athlete_container_fits_columns_while_team_summary_remains_full_width():
     _, options = build_summary_grid(summary, (0.9, 0.8))
     assert summary_container_width(options, athlete_detail=False) == "stretch"
     assert summary_container_width(options, athlete_detail=True) == 200 + 76 + 76 + 2
-    assert options["domLayout"] == "autoHeight"
+    assert options["domLayout"] == "normal"
     summary["Game 1"] = 210
     _, with_games = build_summary_grid(summary, (0.9, 0.8))
     assert summary_container_width(with_games, athlete_detail=True) == 200 + 76 + 76 + 58 + 2
@@ -37,7 +48,7 @@ def test_short_athlete_summary_removes_minimum_body_gap_without_fixed_height():
         data = pd.DataFrame([{"Name": f"Event {i}"} for i in range(count)] + [{"Name": "Total"}])
         rows, options = build_summary_grid(data, (0.9, 0.8))
         assert len(rows) == count
-        assert options["domLayout"] == "autoHeight"
+        assert options["domLayout"] == "normal"
         assert options["pinnedBottomRowData"][0]["Name"] == "Total"
 
 
@@ -69,7 +80,7 @@ def test_grid_keeps_names_pinned_and_sorts_raw_numbers():
     assert columns["AVG"]["cellDataType"] == "number"
     assert rows.iloc[0]["MP %"] == 0.8
     assert options["pinnedBottomRowData"][0]["Game 1"] is None
-    assert options["domLayout"] == "autoHeight"
+    assert options["domLayout"] == "normal"
     assert options["defaultColDef"]["sortable"] is True
 
 

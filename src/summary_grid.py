@@ -27,6 +27,13 @@ def summary_container_width(options: dict, *, athlete_detail: bool) -> str | int
     return 2 + sum(column["width"] for column in options["columnDefs"])
 
 
+def summary_grid_height(rows: pd.DataFrame, options: dict) -> int:
+    """Reserve iframe space without relying on asynchronous auto-height messages."""
+    row_count = len(rows) + len(options.get("pinnedBottomRowData", []))
+    # Include borders and a horizontal scrollbar, even when all columns fit.
+    return options["headerHeight"] + row_count * options["rowHeight"] + 24
+
+
 def summary_grid_css(*, athlete_detail: bool) -> dict:
     styles = {
         ".ag-cell": {"padding-left": "6px", "padding-right": "6px"},
@@ -120,7 +127,7 @@ def build_summary_grid(summary: pd.DataFrame, single_thresholds: tuple[float, fl
             "function(p) { window.requestAnimationFrame(function() { "
             "if (!p.api.isDestroyed()) p.api.redrawRows(); }); }"
         ),
-        "domLayout": "autoHeight",
+        "domLayout": "normal",
         "rowHeight": 35,
         "headerHeight": 40,
         "animateRows": False,

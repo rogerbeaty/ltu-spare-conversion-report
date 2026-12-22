@@ -56,7 +56,7 @@ from src.storage import (
 from src.thresholds import MULTI_PIN_THRESHOLDS, single_pin_thresholds
 from src.pins import build_pin_diagram, render_pin_diagram
 from src.report import add_team_game_score_columns, build_summary_workbook
-from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css
+from src.summary_grid import build_summary_grid, summary_container_width, summary_grid_css, summary_grid_height
 from src.rankings import add_summary_rankings
 from src.trends import build_trends
 from src.email_view import render_email_preparer
@@ -1839,13 +1839,13 @@ if summary_rows is not None:
             AgGrid(
                 summary_grid,
                 gridOptions=summary_grid_options,
-                height=None,
+                height=summary_grid_height(summary_grid, summary_grid_options),
                 allow_unsafe_jscode=True,
                 enable_enterprise_modules=False,
                 update_on=[],
                 server_sync_strategy="server_wins",
                 theme="streamlit",
-                key="athlete_summary_table_compact_v2" if athlete_filter is not None else "overall_summary_table_full_height_v3",
+                key="athlete_summary_table_explicit_height_v3" if athlete_filter is not None else "overall_summary_table_explicit_height_v4",
                 custom_css=summary_grid_css(athlete_detail=athlete_filter is not None),
             )
 
