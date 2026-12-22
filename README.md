@@ -198,8 +198,10 @@ intermittently collapsed embedded grid and shows every row without vertical
 table scrolling or a large spacer above Total.
 
 AVG Rank follows Average, using total Team scores divided by Team games. The
-leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank + AVG Rank;
-lowest sum wins. All four ranks are required, so incomplete athletes and Total
+BKR Rank follows Baker Average and ranks total Baker points divided by counted
+Baker frames, highest first. Zero counted frames leave BKR Rank blank.
+The leading Overall Rank ranks the sum of SP Rank + MP Rank + STR Rank +
+BKR Rank + AVG Rank; lowest sum wins. All five ranks are required, so incomplete athletes and Total
 rows remain blank. Ties share a competition rank. These ranks use the same
 team/event scope and are included in the summary Excel export. Overall Rank
 and Name stay pinned on the left. A bold cut line follows the eighth displayed

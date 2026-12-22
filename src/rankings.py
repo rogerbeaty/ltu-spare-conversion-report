@@ -8,6 +8,7 @@ RANK_METRICS = (
     ("Single-Pin %", "single_made", "single_attempts"),
     ("Multi-Pin %", "multi_made", "multi_attempts"),
     ("Strike %", "strikes", "strike_attempts"),
+    ("Baker Avg", "baker_points", "baker_frames"),
     ("Average", "team_score_total", "team_games"),
 )
 
@@ -17,7 +18,7 @@ def add_summary_rankings(
     aggregates: pd.DataFrame,
     athlete: str | None = None,
 ) -> pd.DataFrame:
-    """Rank weighted metrics and their four-rank sum within the team/event scope.
+    """Rank weighted metrics and their five-rank sum within the team/event scope.
 
     Competition ranks use 1, 1, 3 for ties. In athlete mode, summary Names are
     event names and peers are ranked separately for each event. Totals and

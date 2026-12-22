@@ -1823,8 +1823,8 @@ if summary_rows is not None:
     if athlete_filter is None:
         st.caption(
             "Ranks compare athletes within the current team and event filters (1 = best). "
-            "Rank uses the sum of SP, MP, STR, and AVG ranks (lowest sum wins). "
-            "Ties share a rank; all four metrics are required for an overall rank."
+            "Rank uses the sum of SP, MP, STR, BKR, and AVG ranks (lowest sum wins). "
+            "Ties share a rank; all five metrics are required for an overall rank."
         )
     if summary_preview.empty:
         st.info("No summary data available.")

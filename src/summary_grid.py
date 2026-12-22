@@ -16,6 +16,7 @@ SUMMARY_LABELS = {
     "Baker Pts": "BKR Pts", "Baker Frames": "BKR Frm", "Baker Avg": "BKR Avg",
     "Average": "AVG",
     "Average Rank": "AVG Rank",
+    "Baker Avg Rank": "BKR Rank",
     "Single-Pin Rank": "SP Rank", "Multi-Pin Rank": "MP Rank", "Strike Rank": "STR Rank",
 }
 

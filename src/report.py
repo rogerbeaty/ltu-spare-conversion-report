@@ -138,6 +138,7 @@ def build_summary_workbook(
             "Baker Pts": "BKR Pts",
             "Baker Frames": "BKR Frm",
             "Baker Avg": "BKR Avg",
+            "Baker Avg Rank": "BKR Rank",
             "Average": "AVG",
             "Average Rank": "AVG Rank",
         }
